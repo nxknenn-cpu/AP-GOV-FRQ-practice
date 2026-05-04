@@ -1,0 +1,622 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans, Georgia, serif); }
+.app { max-width: 700px; padding: 1.5rem 0; }
+.header { margin-bottom: 2rem; }
+.header h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); letter-spacing: -0.5px; }
+.header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+.tab-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.tab { padding: 7px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); font-size: 13px; cursor: pointer; background: transparent; color: var(--color-text-secondary); transition: all 0.15s; }
+.tab:hover { background: var(--color-background-secondary); }
+.tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+.type-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.type-card { padding: 1rem; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); cursor: pointer; transition: all 0.15s; background: var(--color-background-primary); }
+.type-card:hover { border-color: var(--color-border-primary); background: var(--color-background-secondary); }
+.type-card.selected { border-color: var(--color-border-info); border-width: 2px; background: var(--color-background-info); }
+.type-label { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+.type-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.4; }
+.btn { padding: 9px 20px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); font-size: 14px; cursor: pointer; background: transparent; color: var(--color-text-primary); transition: all 0.15s; }
+.btn:hover { background: var(--color-background-secondary); }
+.btn.primary { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.btn.primary:hover { opacity: 0.85; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.question-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1.25rem; margin-bottom: 1rem; font-size: 14px; line-height: 1.7; color: var(--color-text-primary); }
+.part-label { font-size: 12px; font-weight: 500; color: var(--color-text-info); text-transform: uppercase; letter-spacing: 0.5px; margin: 1rem 0 6px; }
+.question-text { font-size: 14px; color: var(--color-text-primary); line-height: 1.65; }
+textarea { width: 100%; min-height: 120px; padding: 10px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 14px; font-family: var(--font-sans); color: var(--color-text-primary); background: var(--color-background-primary); resize: vertical; line-height: 1.6; }
+textarea:focus { outline: none; border-color: var(--color-border-primary); }
+.score-bar { display: flex; gap: 8px; margin: 8px 0 12px; }
+.score-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+.score-dot.earned { background: var(--color-background-success); color: var(--color-text-success); border-color: var(--color-border-success); }
+.score-dot.missed { background: var(--color-background-danger); color: var(--color-text-danger); border-color: var(--color-border-danger); }
+.feedback-section { border-left: 2px solid var(--color-border-tertiary); padding-left: 1rem; margin: 1rem 0; }
+.feedback-earned { border-left-color: #22c55e; }
+.feedback-missed { border-left-color: #ef4444; }
+.feedback-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.earned-label { color: var(--color-text-success); }
+.missed-label { color: var(--color-text-danger); }
+.feedback-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+.loading { text-align: center; padding: 2rem; color: var(--color-text-secondary); font-size: 14px; }
+.spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--color-border-tertiary); border-top-color: var(--color-text-secondary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.niche-topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 1rem; }
+.niche-topic { padding: 8px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); font-size: 13px; cursor: pointer; background: transparent; color: var(--color-text-secondary); transition: all 0.15s; text-align: left; }
+.niche-topic:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.niche-topic.selected { border-color: var(--color-border-info); background: var(--color-background-info); color: var(--color-text-info); }
+.section-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+.section-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; line-height: 1.5; }
+.total-score { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin-bottom: 1rem; }
+.score-num { font-size: 24px; font-weight: 500; color: var(--color-text-primary); }
+.score-label { font-size: 13px; color: var(--color-text-secondary); }
+.tip-box { background: var(--color-background-warning); border: 0.5px solid var(--color-border-warning); border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 13px; color: var(--color-text-warning); line-height: 1.6; margin-top: 10px; }
+.hidden { display: none; }
+.step-indicator { font-size: 12px; color: var(--color-text-tertiary); margin-bottom: 1.5rem; }
+select { padding: 8px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 14px; background: var(--color-background-primary); color: var(--color-text-primary); cursor: pointer; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1>AP Gov FRQ Study Hub</h1>
+    <p>Generate questions, get scored, and drill weak spots</p>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab('practice')">Full FRQ Practice</button>
+    <button class="tab" onclick="switchTab('drill')">Targeted Drills</button>
+    <button class="tab" onclick="switchTab('quick')">Quick Tips</button>
+  </div>
+
+  <div id="tab-practice">
+    <div id="step-select">
+      <div class="section-title">Choose your FRQ type</div>
+      <div class="section-sub">Each generates a unique question based on real AP Gov topics and scoring rubrics.</div>
+      <div class="type-grid">
+        <div class="type-card selected" id="type-concept" onclick="selectType('concept')">
+          <div class="type-label">Concept Application</div>
+          <div class="type-desc">Apply political concepts to a real-world scenario. 3 parts, up to 3 pts.</div>
+        </div>
+        <div class="type-card" id="type-quant" onclick="selectType('quant')">
+          <div class="type-label">Quantitative Analysis</div>
+          <div class="type-desc">Analyze a data table or described visual. 4 parts, up to 4 pts.</div>
+        </div>
+        <div class="type-card" id="type-scotus" onclick="selectType('scotus')">
+          <div class="type-label">SCOTUS Comparison</div>
+          <div class="type-desc">Compare a studied case to a new case. 3 parts, up to 4 pts.</div>
+        </div>
+        <div class="type-card" id="type-argument" onclick="selectType('argument')">
+          <div class="type-label">Argument Essay</div>
+          <div class="type-desc">Thesis-driven argument with evidence and counterargument. Up to 6 pts.</div>
+        </div>
+      </div>
+      <button class="btn primary" onclick="generateQuestion()">Generate question ↗</button>
+    </div>
+
+    <div id="step-answer" class="hidden">
+      <div class="step-indicator" id="step-indicator-text">Step 2 of 3 — Answer the question</div>
+      <div class="card">
+        <div id="question-display"></div>
+      </div>
+      <div id="answer-areas"></div>
+      <div style="display: flex; gap: 10px; margin-top: 1rem;">
+        <button class="btn" onclick="resetPractice()">← New question</button>
+        <button class="btn primary" id="submit-btn" onclick="submitAnswers()">Submit for scoring ↗</button>
+      </div>
+    </div>
+
+    <div id="step-feedback" class="hidden">
+      <div class="step-indicator">Step 3 of 3 — Review your score</div>
+      <div id="feedback-display"></div>
+      <div style="display: flex; gap: 10px; margin-top: 1rem;">
+        <button class="btn primary" onclick="resetPractice()">Try another ↗</button>
+        <button class="btn" onclick="switchTab('drill')">Drill a weak area</button>
+      </div>
+    </div>
+
+    <div id="step-loading" class="hidden">
+      <div class="loading"><span class="spinner"></span><span id="loading-text">Generating question...</span></div>
+    </div>
+  </div>
+
+  <div id="tab-drill" class="hidden">
+    <div id="drill-select">
+      <div class="section-title">Drill a specific skill</div>
+      <div class="section-sub">Choose what you want to practice. You'll get a mini-question targeting just that skill with immediate feedback.</div>
+      <div class="niche-topic-grid">
+        <button class="niche-topic selected" id="drill-thesis" onclick="selectDrill('thesis')">Writing a defensible thesis</button>
+        <button class="niche-topic" id="drill-evidence" onclick="selectDrill('evidence')">Using foundational documents</button>
+        <button class="niche-topic" id="drill-scotus-id" onclick="selectDrill('scotus-id')">Identifying constitutional principles</button>
+        <button class="niche-topic" id="drill-counterarg" onclick="selectDrill('counterarg')">Writing a rebuttal/counterargument</button>
+        <button class="niche-topic" id="drill-explain" onclick="selectDrill('explain')">Explaining how evidence supports claim</button>
+        <button class="niche-topic" id="drill-quantread" onclick="selectDrill('quantread')">Reading quantitative data correctly</button>
+        <button class="niche-topic" id="drill-describe" onclick="selectDrill('describe')">Describe vs. explain distinction</button>
+        <button class="niche-topic" id="drill-linkback" onclick="selectDrill('linkback')">Linking evidence back to thesis</button>
+      </div>
+      <button class="btn primary" onclick="generateDrill()">Generate drill ↗</button>
+    </div>
+    <div id="drill-question" class="hidden">
+      <div class="card">
+        <div id="drill-q-display"></div>
+      </div>
+      <div id="drill-answer-area"></div>
+      <div style="display: flex; gap: 10px; margin-top: 1rem;">
+        <button class="btn" onclick="resetDrill()">← Different drill</button>
+        <button class="btn primary" onclick="submitDrill()">Get feedback ↗</button>
+      </div>
+    </div>
+    <div id="drill-feedback" class="hidden">
+      <div id="drill-feedback-display"></div>
+      <div style="display: flex; gap: 10px; margin-top: 1rem;">
+        <button class="btn primary" onclick="resetDrill()">Try another ↗</button>
+        <button class="btn" onclick="switchTab('practice')">Full FRQ practice</button>
+      </div>
+    </div>
+    <div id="drill-loading" class="hidden">
+      <div class="loading"><span class="spinner"></span>Generating drill...</div>
+    </div>
+  </div>
+
+  <div id="tab-quick" class="hidden">
+    <div class="section-title">Quick scoring tips by FRQ type</div>
+    <div class="section-sub">Know exactly what earns points before you write a word.</div>
+    <div id="quick-tips-content"></div>
+  </div>
+</div>
+
+<script>
+let selectedType = 'concept';
+let selectedDrill = 'thesis';
+let currentQuestion = null;
+let currentDrillQ = null;
+let partAnswers = {};
+
+const QUICK_TIPS = [
+  { type: "Concept Application (3 pts)", tips: ["Part A: 'Describe' means name + brief explanation — 1–2 sentences. No analysis needed.", "Part B: 'Explain' means how/why — connect your Part A action to a consequence.", "Part C: Political party ideology — know liberal = expand government, conservative = limit government. Match the party to the policy direction.", "Never just restate the scenario. Use course vocabulary like 'checks and balances,' 'federalism,' 'iron triangle.'"] },
+  { type: "Quantitative Analysis (4 pts)", tips: ["Part A: Just identify — Clinton, or 'the 1990s,' etc. No explanation needed unless asked.", "Part B: Describe a pattern — compare two groups, identify a trend (increasing/decreasing), note an exception.", "Part C: Explain — say WHY the pattern exists using a course concept.", "Part D: Connect to a broader concept — think elections, representation, policy impact."] },
+  { type: "SCOTUS Comparison (4 pts)", tips: ["Task A (1 pt): Name the constitutional principle — supremacy clause, due process, equal protection, etc.", "Task B (2 pts): Part 1 = describe the studied case correctly. Part 2 = explain how both cases lead to the same holding. Don't just summarize — explain the logical link.", "Task C (1 pt): What can Congress do in response? Pass a new law, propose an amendment, use the power of the purse, hold hearings.", "You MUST know your required cases: McCulloch, Marbury, Brown, Tinker, Engel, NY Times v. US, Schenck, McDonald, Citizens United, Shaw v. Reno, Baker v. Carr, US v. Lopez, Roe, Gore."] },
+  { type: "Argument Essay (6 pts)", tips: ["Thesis (Task A, 1 pt): Must make a defensible CLAIM and establish a LINE OF REASONING — not just state a fact. 'Congress is most responsible because it has direct democratic accountability that allows it to respond to inequalities through legislation.'", "Evidence (Task B, 1–3 pts): 3 pts requires 2 pieces of specific evidence AND one must be from a listed foundational document. Name the document and use a specific detail from it.", "Reasoning (Task C, 1 pt): Explicitly explain how/why your evidence supports your thesis. Don't assume the reader sees the connection.", "Counterargument (Task D, 1 pt): DESCRIBE the opposing view accurately first, then rebut it. A rebuttal that misrepresents the other side earns no credit."] }
+];
+
+function renderQuickTips() {
+  const c = document.getElementById('quick-tips-content');
+  c.innerHTML = QUICK_TIPS.map(t => `
+    <div class="card" style="margin-bottom:12px;">
+      <div class="section-title" style="margin-bottom:10px;">${t.type}</div>
+      ${t.tips.map(tip => `<div style="display:flex;gap:8px;margin-bottom:8px;"><span style="color:var(--color-text-tertiary);font-size:14px;flex-shrink:0;">→</span><span style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;">${tip}</span></div>`).join('')}
+    </div>
+  `).join('');
+}
+
+function switchTab(t) {
+  ['practice','drill','quick'].forEach(x => {
+    document.getElementById('tab-'+x).classList.add('hidden');
+    document.querySelectorAll('.tab')[['practice','drill','quick'].indexOf(x)].classList.remove('active');
+  });
+  document.getElementById('tab-'+t).classList.remove('hidden');
+  document.querySelectorAll('.tab')[['practice','drill','quick'].indexOf(t)].classList.add('active');
+  if (t === 'quick') renderQuickTips();
+}
+
+function selectType(t) {
+  ['concept','quant','scotus','argument'].forEach(x => document.getElementById('type-'+x).classList.remove('selected'));
+  document.getElementById('type-'+t).classList.add('selected');
+  selectedType = t;
+}
+
+function selectDrill(d) {
+  document.querySelectorAll('.niche-topic').forEach(el => el.classList.remove('selected'));
+  document.getElementById('drill-'+d).classList.add('selected');
+  selectedDrill = d;
+}
+
+function showLoading(section, msg) {
+  document.getElementById('step-loading').classList.add('hidden');
+  document.getElementById('step-select').classList.add('hidden');
+  document.getElementById('step-answer').classList.add('hidden');
+  document.getElementById('step-feedback').classList.add('hidden');
+  if (section === 'practice') {
+    document.getElementById('step-loading').classList.remove('hidden');
+    document.getElementById('loading-text').textContent = msg || 'Generating question...';
+  }
+}
+
+async function callClaude(systemPrompt, userPrompt) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userPrompt }]
+    })
+  });
+  const data = await response.json();
+  return data.content[0].text;
+}
+
+const TYPE_PROMPTS = {
+  concept: `You are an AP Government exam question writer. Generate a Concept Application FRQ.
+
+Return ONLY valid JSON, no markdown, no backticks, no preamble:
+{
+  "scenario": "A 2-3 sentence scenario from a realistic political document, speech, or news event that involves a real AP Gov concept (federalism, checks and balances, bureaucracy, political parties, interest groups, iron triangle, etc.)",
+  "parts": [
+    {"label": "A", "prompt": "Referencing the scenario, describe [an action a branch/group can take related to the scenario topic — not 'pass legislation']"},
+    {"label": "B", "prompt": "Explain how the action described in Part A would [affect something — a branch, a policy, an institution]"},
+    {"label": "C", "prompt": "Explain how [a specific party or group's] ideological perspective would likely [address an issue raised in the scenario — be specific about which party/group and what issue]"}
+  ],
+  "maxPoints": 3
+}`,
+  quant: `You are an AP Government exam question writer. Generate a Quantitative Analysis FRQ using a realistic described data table.
+
+Return ONLY valid JSON:
+{
+  "tableDescription": "Describe a realistic AP Gov data table in 4-6 sentences — include specific numbers, column headers, and row labels. Topics: voter turnout, congressional approval, party affiliation, Supreme Court ideology scores, campaign finance, etc. Make the numbers realistic and varied.",
+  "parts": [
+    {"label": "A", "prompt": "Using the data, identify [one specific data point — highest, lowest, most extreme value]"},
+    {"label": "B", "prompt": "Describe [a pattern or trend or similarity/difference visible in the data between two groups]"},
+    {"label": "C", "prompt": "Explain [why the pattern described in Part B exists — requires a course concept]"},
+    {"label": "D", "prompt": "Explain how [a broader AP Gov concept — elections, representation, federalism, etc.] relates to [a pattern or finding in the data]"}
+  ],
+  "maxPoints": 4
+}`,
+  scotus: `You are an AP Government exam question writer. Generate a SCOTUS Comparison FRQ.
+
+Return ONLY valid JSON:
+{
+  "newCaseSummary": "Describe a realistic Supreme Court case the student hasn't studied. Include: the facts, the constitutional question, and the holding. 4-6 sentences. Choose a topic like states vs. federal power, First Amendment, Fourth Amendment, due process, or equal protection. Give the case a plausible name and year (post-2000).",
+  "requiredCase": "McCulloch v. Maryland",
+  "parts": [
+    {"label": "A", "prompt": "Identify a common constitutional principle used to make a ruling in both McCulloch v. Maryland and [new case name]"},
+    {"label": "B", "prompt": "Explain how the facts of McCulloch v. Maryland and the facts of [new case name] led to a similar holding in both cases (2 points)"},
+    {"label": "C", "prompt": "Explain an action that Congress could take to respond to the [new case name] decision if it disagreed with the decision"}
+  ],
+  "maxPoints": 4
+}`,
+  argument: `You are an AP Government exam question writer. Generate an Argument Essay FRQ.
+
+Return ONLY valid JSON:
+{
+  "prompt": "Write a 2-3 sentence prompt that presents a core AP Gov value or tension and asks the student to argue for one side. Examples: separation of powers, role of media, federalism, civil liberties vs. national security, role of political parties. End with: 'Choose [Option A] or [Option B] and present an argument for why your choice is most responsible for / best achieves / most threatens [value].'",
+  "options": ["Option A", "Option B"],
+  "foundationalDocuments": ["One relevant foundational document", "Another relevant foundational document", "A third relevant foundational document"],
+  "requirements": ["Respond with a defensible claim or thesis that establishes a line of reasoning", "Support your claim with at least TWO pieces of accurate and relevant information — one must come from a listed foundational document", "Use reasoning to explain why your evidence supports your claim", "Respond to an opposing or alternate perspective using rebuttal or refutation"],
+  "maxPoints": 6
+}`
+};
+
+const SCORING_PROMPTS = {
+  concept: (q, answers) => `You are an AP Government exam grader. Score this Concept Application FRQ response using the official AP rubric standards.
+
+QUESTION:
+Scenario: ${q.scenario}
+Part A: ${q.parts[0].prompt}
+Part B: ${q.parts[1].prompt}
+Part C: ${q.parts[2].prompt}
+
+STUDENT ANSWERS:
+Part A: ${answers['A'] || '(blank)'}
+Part B: ${answers['B'] || '(blank)'}
+Part C: ${answers['C'] || '(blank)'}
+
+Score each part 0 or 1 point using these criteria:
+- Part A (1 pt): Must correctly describe a specific, relevant action — not just "pass legislation." Must reference the scenario context.
+- Part B (1 pt): Must correctly explain how/why the Part A action affects the institution or policy — not just restate Part A.
+- Part C (1 pt): Must correctly identify the party's ideology AND connect it to a specific policy direction for the scenario topic.
+
+Return ONLY valid JSON:
+{
+  "scores": {"A": 0 or 1, "B": 0 or 1, "C": 0 or 1},
+  "feedback": {
+    "A": {"earned": "what earned the point (or why it would if answer were stronger)", "tip": "specific improvement tip or what a full-credit answer includes"},
+    "B": {"earned": "...", "tip": "..."},
+    "C": {"earned": "...", "tip": "..."}
+  },
+  "totalEarned": 0-3,
+  "totalPossible": 3,
+  "overallTip": "One sentence of the most important thing to work on"
+}`,
+  quant: (q, answers) => `You are an AP Government exam grader. Score this Quantitative Analysis FRQ response.
+
+TABLE DESCRIBED: ${q.tableDescription}
+Part A: ${q.parts[0].prompt}
+Part B: ${q.parts[1].prompt}
+Part C: ${q.parts[2].prompt}
+Part D: ${q.parts[3].prompt}
+
+STUDENT ANSWERS:
+Part A: ${answers['A'] || '(blank)'}
+Part B: ${answers['B'] || '(blank)'}
+Part C: ${answers['C'] || '(blank)'}
+Part D: ${answers['D'] || '(blank)'}
+
+Score using AP rubric:
+- Part A (1 pt): Must accurately identify the correct data point from the described table.
+- Part B (1 pt): Must describe a clear similarity, difference, or trend — must reference specific data.
+- Part C (1 pt): Must explain why (causation/mechanism) using a course concept — not just describe.
+- Part D (1 pt): Must link the data finding to a broader AP Gov concept with an explanation.
+
+Return ONLY valid JSON:
+{
+  "scores": {"A": 0 or 1, "B": 0 or 1, "C": 0 or 1, "D": 0 or 1},
+  "feedback": {
+    "A": {"earned": "...", "tip": "..."},
+    "B": {"earned": "...", "tip": "..."},
+    "C": {"earned": "...", "tip": "..."},
+    "D": {"earned": "...", "tip": "..."}
+  },
+  "totalEarned": 0-4,
+  "totalPossible": 4,
+  "overallTip": "..."
+}`,
+  scotus: (q, answers) => `You are an AP Government exam grader. Score this SCOTUS Comparison FRQ.
+
+NEW CASE: ${q.newCaseSummary}
+Required Case: McCulloch v. Maryland
+
+Part A: ${q.parts[0].prompt}
+Part B: ${q.parts[1].prompt}
+Part C: ${q.parts[2].prompt}
+
+STUDENT ANSWERS:
+Part A: ${answers['A'] || '(blank)'}
+Part B: ${answers['B'] || '(blank)'}
+Part C: ${answers['C'] || '(blank)'}
+
+Score:
+- Part A (1 pt): Correctly identifies the shared constitutional principle (supremacy clause, necessary and proper, federal supremacy over states, etc.)
+- Part B (2 pts): 1 pt for correctly describing McCulloch facts; 2 pts for explaining how both cases' facts led to the same holding — must make the logical connection explicit.
+- Part C (1 pt): Names a realistic Congressional action and explains how it responds to the decision.
+
+Return ONLY valid JSON:
+{
+  "scores": {"A": 0 or 1, "B": 0, 1, or 2, "C": 0 or 1},
+  "feedback": {
+    "A": {"earned": "...", "tip": "..."},
+    "B": {"earned": "...", "tip": "..."},
+    "C": {"earned": "...", "tip": "..."}
+  },
+  "totalEarned": 0-4,
+  "totalPossible": 4,
+  "overallTip": "..."
+}`,
+  argument: (q, answers) => `You are an AP Government exam grader. Score this Argument Essay FRQ using the official 6-point rubric.
+
+PROMPT: ${q.prompt}
+FOUNDATIONAL DOCUMENTS LISTED: ${q.foundationalDocuments.join(', ')}
+
+STUDENT ESSAY: ${answers['essay'] || '(blank)'}
+
+Score using the official AP rubric:
+- Task A — Thesis (1 pt): Must make a DEFENSIBLE CLAIM and establish a LINE OF REASONING — not just restate the prompt. The claim must be arguable.
+- Task B — Evidence (1-3 pts): 1 pt = one relevant piece of evidence. 2 pts = two pieces OR one specific piece that supports the thesis. 3 pts = two SPECIFIC pieces that support the thesis AND one must be from a listed foundational document with specific details from it.
+- Task C — Reasoning (1 pt): Must EXPLAIN how/why the evidence supports the argument — not just assert it. Requires the student to have earned at least 1 Task B point.
+- Task D — Counterargument (1 pt): Must DESCRIBE an opposing view accurately AND rebut/refute it. Requires Task A point. Cannot earn if the alternate perspective is misrepresented.
+
+Return ONLY valid JSON:
+{
+  "scores": {"A": 0 or 1, "B": 0-3, "C": 0 or 1, "D": 0 or 1},
+  "feedback": {
+    "A": {"earned": "quote or describe what the student wrote that earned/missed the point", "tip": "specific improvement"},
+    "B": {"earned": "...", "tip": "..."},
+    "C": {"earned": "...", "tip": "..."},
+    "D": {"earned": "...", "tip": "..."}
+  },
+  "totalEarned": 0-6,
+  "totalPossible": 6,
+  "overallTip": "..."
+}`
+};
+
+const DRILL_PROMPTS = {
+  'thesis': `Generate a mini AP Gov thesis-writing drill. Give the student a 1-sentence prompt (like an argument essay prompt) and ask them to write just a thesis. Return ONLY valid JSON: {"instruction": "Write a defensible thesis for this prompt:", "prompt": "the essay prompt", "skill": "thesis writing", "rubric": "What earns the point: must make a defensible claim AND establish a line of reasoning — two separate things in one sentence or adjacent sentences."}`,
+  'evidence': `Generate a mini drill on using foundational documents. List 3 foundational documents (e.g. Federalist 51, 14th Amendment, Article I) and give a thesis. Ask the student to write one piece of evidence from one document. Return ONLY valid JSON: {"instruction": "Using ONE of these foundational documents, write one piece of specific evidence that supports the following thesis:", "documents": ["doc1","doc2","doc3"], "thesis": "a sample thesis", "skill": "foundational document evidence", "rubric": "What earns the point: must name the specific document AND cite a specific detail, clause, or argument from it — not just the general topic."}`,
+  'scotus-id': `Generate a mini drill: describe a brief 2-3 sentence SCOTUS case summary (invented, realistic). Ask student to identify the constitutional principle at stake. Return ONLY valid JSON: {"instruction": "Read this case summary and identify the constitutional principle used:", "caseSummary": "...", "skill": "constitutional principle identification", "rubric": "What earns the point: must name a specific constitutional principle (supremacy clause, due process, equal protection, free speech, establishment clause, etc.) — not just 'the Constitution.'"}`,
+  'counterarg': `Generate a mini drill on writing counterarguments. Give a thesis and ask the student to write a counterargument paragraph that (1) describes the opposing view and (2) rebuts it. Return ONLY valid JSON: {"instruction": "Write a counterargument paragraph for the following thesis. You must describe the opposing view AND rebut it:", "thesis": "...", "skill": "counterargument writing", "rubric": "What earns the point: must accurately describe what someone who disagrees would argue, then explain why that argument is weaker, less supported, or incomplete. Cannot misrepresent the opposing side."}`,
+  'explain': `Generate a mini drill: give a thesis and a piece of evidence. Ask student to write the 'reasoning' sentence explaining how the evidence supports the thesis. Return ONLY valid JSON: {"instruction": "Given this thesis and evidence, write 1-2 sentences explaining HOW and WHY the evidence supports the thesis:", "thesis": "...", "evidence": "...", "skill": "reasoning/explanation", "rubric": "What earns the point: must explain the logical mechanism — not just restate the evidence or say 'this shows.' Must answer 'how does this evidence prove the thesis?'"}`,
+  'quantread': `Generate a mini drill: describe a small 2x3 data table (made up but realistic AP Gov data — voter turnout, judicial appointees, etc.) with specific numbers. Ask student to make one accurate observation. Return ONLY valid JSON: {"instruction": "Using the data described below, describe ONE pattern, similarity, or difference you observe:", "tableDescription": "...", "skill": "quantitative data reading", "rubric": "What earns the point: must reference at least two specific data points, name the groups being compared, and accurately describe the direction of the difference or trend."}`,
+  'describe': `Generate a mini drill showing the difference between describe and explain. Give a political scenario. Ask the student to first describe what a branch of government does, then explain why that action matters. Return ONLY valid JSON: {"instruction": "For the scenario below, write TWO things: (1) DESCRIBE what action Congress could take, and (2) EXPLAIN how that action would affect the other branch:", "scenario": "...", "skill": "describe vs. explain distinction", "rubric": "Describe = state what happens (1-2 sentences, no analysis). Explain = show cause-and-effect or mechanism (must answer 'how' or 'why')."}`,
+  'linkback': `Generate a mini drill. Give a thesis and two sentences of evidence. Ask student to write a sentence that explicitly links the evidence back to the thesis. Return ONLY valid JSON: {"instruction": "Read this thesis and evidence. Write one sentence that explicitly links this evidence back to the thesis:", "thesis": "...", "evidence": "...", "skill": "linking evidence to thesis", "rubric": "What earns the point: must use language that connects the evidence to the thesis argument — not just restate both. Should include phrases like 'this demonstrates that,' 'therefore,' 'this supports the claim because.'"}` 
+};
+
+const DRILL_SCORE_PROMPT = (drill, answer) => `You are an AP Government exam coach giving instant feedback on a targeted drill.
+
+DRILL SKILL: ${drill.skill}
+DRILL RUBRIC: ${drill.rubric}
+STUDENT ANSWER: ${answer || '(blank)'}
+
+Give direct, specific feedback. Be like a strict but helpful coach.
+
+Return ONLY valid JSON:
+{
+  "earned": true or false,
+  "whyEarned": "what specifically earned the point, quoting/referencing the student's words",
+  "whyMissed": "what specifically was missing if not earned",
+  "improvedExample": "show what a full-credit answer would look like for this specific prompt",
+  "tip": "one actionable tip to apply in the future"
+}`;
+
+async function generateQuestion() {
+  showLoading('practice', 'Writing your question...');
+  try {
+    const raw = await callClaude("You generate AP Government exam questions. Return ONLY valid JSON with no markdown.", TYPE_PROMPTS[selectedType]);
+    let cleaned = raw.replace(/```json|```/g, '').trim();
+    currentQuestion = JSON.parse(cleaned);
+    currentQuestion._type = selectedType;
+    renderQuestion();
+  } catch(e) {
+    document.getElementById('step-loading').classList.add('hidden');
+    document.getElementById('step-select').classList.remove('hidden');
+    alert('Error generating question. Please try again.');
+  }
+}
+
+function renderQuestion() {
+  document.getElementById('step-loading').classList.add('hidden');
+  document.getElementById('step-answer').classList.remove('hidden');
+  const q = currentQuestion;
+  const t = q._type;
+  let qHtml = '';
+  let aHtml = '';
+  partAnswers = {};
+
+  if (t === 'concept') {
+    qHtml = `<div style="font-size:14px;line-height:1.7;color:var(--color-text-secondary);margin-bottom:12px;padding:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);">${q.scenario}</div><div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:10px;">Respond to parts A, B, and C.</div>${q.parts.map(p=>`<div class="part-label">Part ${p.label}</div><div class="question-text">${p.prompt}</div>`).join('')}`;
+    aHtml = q.parts.map(p=>`<div class="part-label" style="margin-top:1rem;">Your answer — Part ${p.label}</div><textarea id="ans-${p.label}" placeholder="Write your Part ${p.label} response here..."></textarea>`).join('');
+  } else if (t === 'quant') {
+    qHtml = `<div style="font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Data Table (described)</div><div style="font-size:14px;line-height:1.7;color:var(--color-text-secondary);margin-bottom:12px;padding:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);">${q.tableDescription}</div><div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:10px;">Respond to parts A, B, C, and D.</div>${q.parts.map(p=>`<div class="part-label">Part ${p.label}</div><div class="question-text">${p.prompt}</div>`).join('')}`;
+    aHtml = q.parts.map(p=>`<div class="part-label" style="margin-top:1rem;">Your answer — Part ${p.label}</div><textarea id="ans-${p.label}" placeholder="Write your Part ${p.label} response here..." style="min-height:90px;"></textarea>`).join('');
+  } else if (t === 'scotus') {
+    const caseName = q.newCaseSummary.match(/[A-Z][^.]+v\.[^(]+\(\d{4}\)/)?.[0] || 'the new case';
+    const parts = q.parts.map(p=>({...p, prompt: p.prompt.replace(/\[new case name\]/g, caseName)}));
+    qHtml = `<div style="font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">New Case Summary</div><div style="font-size:14px;line-height:1.7;color:var(--color-text-secondary);margin-bottom:12px;padding:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);">${q.newCaseSummary}</div><div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:10px;">Respond to parts A, B, and C. Compare with <strong>McCulloch v. Maryland (1819)</strong>.</div>${parts.map(p=>`<div class="part-label">Part ${p.label}${p.prompt.includes('2 points') ? ' — 2 pts' : ''}</div><div class="question-text">${p.prompt}</div>`).join('')}`;
+    aHtml = parts.map(p=>`<div class="part-label" style="margin-top:1rem;">Your answer — Part ${p.label}</div><textarea id="ans-${p.label}" placeholder="Write your Part ${p.label} response here..." style="min-height:${p.prompt.includes('2 points') ? '150px' : '100px'};"></textarea>`).join('');
+  } else if (t === 'argument') {
+    qHtml = `<div style="font-size:14px;line-height:1.7;color:var(--color-text-primary);margin-bottom:12px;">${q.prompt}</div><div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);">Use one piece of evidence from: <strong>${q.foundationalDocuments.join(', ')}</strong></div>${q.requirements.map(r=>`<div style="display:flex;gap:6px;margin-bottom:5px;"><span style="color:var(--color-text-success);font-size:14px;">✓</span><span style="font-size:13px;color:var(--color-text-secondary);">${r}</span></div>`).join('')}`;
+    aHtml = `<div class="part-label" style="margin-top:1rem;">Your essay (aim for 3–5 paragraphs)</div><textarea id="ans-essay" placeholder="Write your argument essay here. Include your thesis, evidence with reasoning, and counterargument..." style="min-height:280px;"></textarea>`;
+  }
+
+  document.getElementById('question-display').innerHTML = qHtml;
+  document.getElementById('answer-areas').innerHTML = aHtml;
+  document.getElementById('step-indicator-text').textContent = `Step 2 of 3 — Answer the question (${q.maxPoints} points possible)`;
+}
+
+async function submitAnswers() {
+  const t = currentQuestion._type;
+  if (t === 'argument') {
+    partAnswers['essay'] = document.getElementById('ans-essay')?.value || '';
+  } else {
+    ['A','B','C','D'].forEach(p => { const el = document.getElementById('ans-'+p); if(el) partAnswers[p] = el.value; });
+  }
+  document.getElementById('step-answer').classList.add('hidden');
+  document.getElementById('step-loading').classList.remove('hidden');
+  document.getElementById('loading-text').textContent = 'Grading your response...';
+  try {
+    const scoringPrompt = SCORING_PROMPTS[t](currentQuestion, partAnswers);
+    const raw = await callClaude("You are an AP Government exam grader. Return ONLY valid JSON, no markdown, no backticks.", scoringPrompt);
+    let cleaned = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(cleaned);
+    renderFeedback(result);
+  } catch(e) {
+    document.getElementById('step-loading').classList.add('hidden');
+    document.getElementById('step-answer').classList.remove('hidden');
+    alert('Error scoring. Please try again.');
+  }
+}
+
+function renderFeedback(result) {
+  document.getElementById('step-loading').classList.add('hidden');
+  document.getElementById('step-feedback').classList.remove('hidden');
+  const pct = Math.round((result.totalEarned / result.totalPossible) * 100);
+  let scoreColor = pct >= 70 ? 'var(--color-text-success)' : pct >= 50 ? 'var(--color-text-warning)' : 'var(--color-text-danger)';
+  let html = `<div class="total-score"><div class="score-num" style="color:${scoreColor};">${result.totalEarned}/${result.totalPossible}</div><div class="score-label">${pct}% — ${pct >= 70 ? 'Strong work' : pct >= 50 ? 'Developing' : 'Needs practice'}</div></div>`;
+  
+  Object.entries(result.scores).forEach(([part, score]) => {
+    const fb = result.feedback[part];
+    const max = part === 'B' && currentQuestion._type === 'scotus' ? 2 : part === 'B' && currentQuestion._type === 'argument' ? 3 : 1;
+    const earned = score > 0;
+    html += `<div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:500;">Part ${part}</span>
+        <span style="font-size:13px;padding:3px 10px;border-radius:20px;background:${earned ? 'var(--color-background-success)' : 'var(--color-background-danger)'};color:${earned ? 'var(--color-text-success)' : 'var(--color-text-danger)'};">${score}/${max} pt${max>1?'s':''}</span>
+      </div>
+      ${earned ? `<div class="feedback-section feedback-earned"><div class="feedback-label earned-label">Earned</div><div class="feedback-text">${fb.earned}</div></div>` : `<div class="feedback-section feedback-missed"><div class="feedback-label missed-label">Missed</div><div class="feedback-text">${fb.earned}</div></div>`}
+      <div class="tip-box">${fb.tip}</div>
+    </div>`;
+  });
+  
+  if (result.overallTip) {
+    html += `<div style="padding:12px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:13px;color:var(--color-text-secondary);line-height:1.6;"><strong style="color:var(--color-text-primary);">Coach's note:</strong> ${result.overallTip}</div>`;
+  }
+  document.getElementById('feedback-display').innerHTML = html;
+}
+
+function resetPractice() {
+  document.getElementById('step-feedback').classList.add('hidden');
+  document.getElementById('step-answer').classList.add('hidden');
+  document.getElementById('step-loading').classList.add('hidden');
+  document.getElementById('step-select').classList.remove('hidden');
+  currentQuestion = null; partAnswers = {};
+}
+
+async function generateDrill() {
+  document.getElementById('drill-select').classList.add('hidden');
+  document.getElementById('drill-loading').classList.remove('hidden');
+  try {
+    const raw = await callClaude("Generate AP Government exam drills. Return ONLY valid JSON, no markdown, no backticks.", DRILL_PROMPTS[selectedDrill]);
+    let cleaned = raw.replace(/```json|```/g, '').trim();
+    currentDrillQ = JSON.parse(cleaned);
+    currentDrillQ._type = selectedDrill;
+    renderDrill();
+  } catch(e) {
+    document.getElementById('drill-loading').classList.add('hidden');
+    document.getElementById('drill-select').classList.remove('hidden');
+    alert('Error generating drill. Try again.');
+  }
+}
+
+function renderDrill() {
+  document.getElementById('drill-loading').classList.add('hidden');
+  document.getElementById('drill-question').classList.remove('hidden');
+  const d = currentDrillQ;
+  let qHtml = `<div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--color-text-info);margin-bottom:8px;">Skill: ${d.skill}</div>`;
+  qHtml += `<div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;line-height:1.5;">${d.instruction}</div>`;
+  if (d.prompt) qHtml += `<div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px;">"${d.prompt}"</div>`;
+  if (d.scenario) qHtml += `<div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px;">${d.scenario}</div>`;
+  if (d.caseSummary) qHtml += `<div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px;">${d.caseSummary}</div>`;
+  if (d.tableDescription) qHtml += `<div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px;">${d.tableDescription}</div>`;
+  if (d.thesis) qHtml += `<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:6px;font-weight:500;">Thesis:</div><div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px;">${d.thesis}</div>`;
+  if (d.evidence) qHtml += `<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:6px;font-weight:500;">Evidence:</div><div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px;">${d.evidence}</div>`;
+  if (d.documents) qHtml += `<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:6px;font-weight:500;">Choose one document:</div><div style="font-size:14px;color:var(--color-text-secondary);margin-bottom:10px;">${d.documents.map(doc=>`<span style="display:inline-block;margin:3px;padding:4px 10px;border-radius:20px;background:var(--color-background-info);color:var(--color-text-info);font-size:12px;">${doc}</span>`).join('')}</div>`;
+  qHtml += `<div style="font-size:12px;color:var(--color-text-tertiary);margin-top:8px;padding:8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);">Scoring: ${d.rubric}</div>`;
+  document.getElementById('drill-q-display').innerHTML = qHtml;
+  document.getElementById('drill-answer-area').innerHTML = `<div style="margin-top:1rem;"><textarea id="drill-ans" placeholder="Write your answer here..." style="width:100%;min-height:120px;padding:10px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-primary);resize:vertical;line-height:1.6;"></textarea></div>`;
+}
+
+async function submitDrill() {
+  const ans = document.getElementById('drill-ans')?.value || '';
+  document.getElementById('drill-question').classList.add('hidden');
+  document.getElementById('drill-loading').classList.remove('hidden');
+  try {
+    const raw = await callClaude("You are an AP Government exam coach. Return ONLY valid JSON, no markdown.", DRILL_SCORE_PROMPT(currentDrillQ, ans));
+    let cleaned = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(cleaned);
+    renderDrillFeedback(result);
+  } catch(e) {
+    document.getElementById('drill-loading').classList.add('hidden');
+    document.getElementById('drill-question').classList.remove('hidden');
+    alert('Error. Try again.');
+  }
+}
+
+function renderDrillFeedback(result) {
+  document.getElementById('drill-loading').classList.add('hidden');
+  document.getElementById('drill-feedback').classList.remove('hidden');
+  let html = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span style="font-size:15px;font-weight:500;">Feedback</span>
+      <span style="padding:4px 14px;border-radius:20px;font-size:13px;background:${result.earned ? 'var(--color-background-success)' : 'var(--color-background-danger)'};color:${result.earned ? 'var(--color-text-success)' : 'var(--color-text-danger)'};">${result.earned ? 'Point earned' : 'Point missed'}</span>
+    </div>
+    <div class="feedback-section ${result.earned ? 'feedback-earned' : 'feedback-missed'}" style="margin-bottom:10px;">
+      <div class="feedback-label ${result.earned ? 'earned-label' : 'missed-label'}">${result.earned ? 'What worked' : 'What was missing'}</div>
+      <div class="feedback-text">${result.earned ? result.whyEarned : result.whyMissed}</div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Full-credit example</div>
+      <div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px;color:var(--color-text-secondary);line-height:1.6;">${result.improvedExample}</div>
+    </div>
+    <div class="tip-box">${result.tip}</div>
+  </div>`;
+  document.getElementById('drill-feedback-display').innerHTML = html;
+}
+
+function resetDrill() {
+  document.getElementById('drill-feedback').classList.add('hidden');
+  document.getElementById('drill-question').classList.add('hidden');
+  document.getElementById('drill-loading').classList.add('hidden');
+  document.getElementById('drill-select').classList.remove('hidden');
+  currentDrillQ = null;
+}
+</script>
